@@ -1,1 +1,36 @@
 prefix: "&8» &b&lʜᴜʙ&f&lᴄᴏᴅᴇ &8| &7"
+
+sklep:
+  bloki:
+    - "OBSIDIAN:120:&b&lᴏʙꜱʏᴅɪᴀɴ"
+    - "COBBLESTONE:8:&f&lʙʀᴜᴋ"
+    - "OAK_LOG:15:&f&lᴅᴇʙᴏᴡᴇ ᴅʀᴇᴡɴᴏ"
+    - "GLASS:12:&f&lꜱᴢᴋʟᴏ"
+    - "QUARTZ_BLOCK:40:&f&lʙʟᴏᴋ ᴋᴡᴀʀᴄᴜ"
+    - "END_STONE:35:&f&lᴋᴀᴍɪᴇɴ ᴋʀᴇꜱᴜ"
+    - "CRYING_OBSIDIAN:250:&b&lᴘʟᴀᴄᴢᴀᴄʏ ᴏʙꜱʏᴅɪᴀɴ"
+  surowce:
+    - "DIAMOND:200:&b&lᴅɪᴀᴍᴇɴᴛ"
+    - "EMERALD:150:&a&lꜱᴢᴍᴀʀᴀɢᴅ"
+    - "GOLD_INGOT:70:&e&lꜱᴢᴛᴀʙᴋᴀ ᴢʟᴏᴛᴀ"
+    - "IRON_INGOT:45:&f&lꜱᴢᴛᴀʙᴋᴀ ᴢᴇʟᴀᴢᴀ"
+    - "NETHERITE_INGOT:2500:&5&lꜱᴢᴛᴀʙᴋᴀ ɴᴇᴛʜᴇʀʏᴛᴜ"
+    - "COAL:15:&7&lᴡᴇɢɪᴇʟ"
+    - "REDSTONE:20:&c&lʀᴇᴅꜱᴛᴏɴᴇ"
+  pvp:
+    - "GOLDEN_APPLE:350:&e&lᴢʟᴏᴛᴇ ᴊᴀʙʟᴋᴏ"
+    - "ENCHANTED_GOLDEN_APPLE:3500:&6&lᴋᴏx ᴊᴀʙʟᴋᴏ"
+    - "ENDER_PEARL:180:&3&lᴘᴇʀʟᴀ ᴋʀᴇꜱᴜ"
+    - "TOTEM_OF_UNDYING:4500:&e&lᴛᴏᴛᴇᴍ ɴɪᴇꜱᴍɪᴇʀᴛᴇʟɴᴏꜱᴄɪ"
+    - "EXPERIENCE_BOTTLE:90:&a&lʙᴜᴛᴇʟᴋᴀ ᴇxᴘ"
+    - "TNT:160:&c&lᴛɴᴛ"
+    - "ARROW:10:&f&lꜱᴛʀᴢᴀʟᴀ"
+
+skup:
+  - "COBBLESTONE:1:&f&lʙʀᴜᴋ"
+  - "COAL:4:&7&lᴡᴇɢɪᴇʟ"
+  - "IRON_INGOT:12:&f&lꜱᴢᴛᴀʙᴋᴀ ᴢᴇʟᴀᴢᴀ"
+  - "GOLD_INGOT:20:&e&lꜱᴢᴛᴀʙᴋᴀ ᴢʟᴏᴛᴀ"
+  - "EMERALD:45:&a&lꜱᴢᴍᴀʀᴀɢᴅ"
+  - "DIAMOND:60:&b&lᴅɪᴀᴍᴇɴᴛ"
+  - "NETHERITE_INGOT:750:&5&lꜱᴢᴛᴀʙᴋᴀ ɴᴇᴛʜᴇʀʏᴛᴜ"
