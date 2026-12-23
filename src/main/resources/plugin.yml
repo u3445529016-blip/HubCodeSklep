@@ -1,0 +1,13 @@
+name: HubCodeSklep
+version: 1.0.0
+main: pl.hubcode.sklep.HubCodeSklep
+api-version: '1.21'
+author: HubCode
+depend: [Vault]
+commands:
+  sklep:
+    description: Otwiera GUI sklepu serwerowego
+    aliases: [shop]
+  skup:
+    description: Otwiera GUI skupu przedmiotow
+    aliases: [sell, sprzedaj]
