@@ -8,6 +8,7 @@ import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -21,13 +22,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.*;
 
-public class HubCodeSklep extends JavaPlugin implements Listener, CommandExecutor {
+public class HubCodeSklep extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
 
     private Economy econ;
     private final Map<String, Map<Integer, ShopEntry>> categories = new LinkedHashMap<>();
     private final Map<Integer, ShopEntry> sellItems = new LinkedHashMap<>();
 
-    private record ShopEntry(Material mat, String name, double buyPrice, double sellPrice) {}
+    private record ShopEntry(Material mat, String name, double price) {}
 
     @Override
     public void onEnable() {
@@ -37,9 +38,15 @@ public class HubCodeSklep extends JavaPlugin implements Listener, CommandExecuto
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
-        setupItems();
-        if (getCommand("sklep") != null) getCommand("sklep").setExecutor(this);
-        if (getCommand("skup") != null) getCommand("skup").setExecutor(this);
+        loadShopConfig();
+        if (getCommand("sklep") != null) {
+            getCommand("sklep").setExecutor(this);
+            getCommand("sklep").setTabCompleter(this);
+        }
+        if (getCommand("skup") != null) {
+            getCommand("skup").setExecutor(this);
+            getCommand("skup").setTabCompleter(this);
+        }
         Bukkit.getPluginManager().registerEvents(this, this);
     }
 
@@ -54,44 +61,39 @@ public class HubCodeSklep extends JavaPlugin implements Listener, CommandExecuto
     private String color(String s) { return ChatColor.translateAlternateColorCodes('&', s); }
     private String prefix() { return color(getConfig().getString("prefix", "&8» &b&lʜᴜʙ&f&lᴄᴏᴅᴇ &8| &7")); }
 
-    private void setupItems() {
-        Map<Integer, ShopEntry> blocks = new LinkedHashMap<>();
-        blocks.put(10, new ShopEntry(Material.OBSIDIAN, "&b&lᴏʙꜱʏᴅɪᴀɴ", 120, 20));
-        blocks.put(11, new ShopEntry(Material.COBBLESTONE, "&f&lʙʀᴜᴋ", 8, 1));
-        blocks.put(12, new ShopEntry(Material.OAK_LOG, "&f&lᴅᴇʙᴏᴡᴇ ᴅʀᴇᴡɴᴏ", 15, 3));
-        blocks.put(13, new ShopEntry(Material.GLASS, "&f&lꜱᴢᴋʟᴏ", 12, 2));
-        blocks.put(14, new ShopEntry(Material.QUARTZ_BLOCK, "&f&lʙʟᴏᴋ ᴋᴡᴀʀᴄᴜ", 40, 8));
-        blocks.put(15, new ShopEntry(Material.END_STONE, "&f&lᴋᴀᴍɪᴇɴ ᴋʀᴇꜱᴜ", 35, 5));
-        blocks.put(16, new ShopEntry(Material.CRYING_OBSIDIAN, "&b&lᴘʟᴀᴄᴢᴀᴄʏ ᴏʙꜱʏᴅɪᴀɴ", 250, 40));
-        categories.put("bloki", blocks);
+    public void loadShopConfig() {
+        reloadConfig();
+        categories.clear();
+        sellItems.clear();
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
 
-        Map<Integer, ShopEntry> ores = new LinkedHashMap<>();
-        ores.put(10, new ShopEntry(Material.DIAMOND, "&b&lᴅɪᴀᴍᴇɴᴛ", 200, 60));
-        ores.put(11, new ShopEntry(Material.EMERALD, "&a&lꜱᴢᴍᴀʀᴀɢᴅ", 150, 45));
-        ores.put(12, new ShopEntry(Material.GOLD_INGOT, "&e&lꜱᴢᴛᴀʙᴋᴀ ᴢʟᴏᴛᴀ", 70, 20));
-        ores.put(13, new ShopEntry(Material.IRON_INGOT, "&f&lꜱᴢᴛᴀʙᴋᴀ ᴢᴇʟᴀᴢᴀ", 45, 12));
-        ores.put(14, new ShopEntry(Material.NETHERITE_INGOT, "&5&lꜱᴢᴛᴀʙᴋᴀ ɴᴇᴛʜᴇʀʏᴛᴜ", 2500, 750));
-        ores.put(15, new ShopEntry(Material.COAL, "&7&lᴡᴇɢɪᴇʟ", 15, 4));
-        ores.put(16, new ShopEntry(Material.REDSTONE, "&c&lʀᴇᴅꜱᴛᴏɴᴇ", 20, 5));
-        categories.put("surowce", ores);
+        for (String cat : List.of("bloki", "surowce", "pvp")) {
+            Map<Integer, ShopEntry> map = new LinkedHashMap<>();
+            List<String> list = getConfig().getStringList("sklep." + cat);
+            int idx = 0;
+            for (String line : list) {
+                if (idx >= slots.length) break;
+                String[] parts = line.split(":", 3);
+                if (parts.length < 3) continue;
+                Material mat = Material.matchMaterial(parts[0].trim());
+                if (mat == null) continue;
+                double price = Double.parseDouble(parts[1].trim());
+                map.put(slots[idx++], new ShopEntry(mat, parts[2].trim(), price));
+            }
+            categories.put(cat, map);
+        }
 
-        Map<Integer, ShopEntry> pvp = new LinkedHashMap<>();
-        pvp.put(10, new ShopEntry(Material.GOLDEN_APPLE, "&e&lᴢʟᴏᴛᴇ ᴊᴀʙʟᴋᴏ", 350, 80));
-        pvp.put(11, new ShopEntry(Material.ENCHANTED_GOLDEN_APPLE, "&6&lᴋᴏx ᴊᴀʙʟᴋᴏ", 3500, 800));
-        pvp.put(12, new ShopEntry(Material.ENDER_PEARL, "&3&lᴘᴇʀʟᴀ ᴋʀᴇꜱᴜ", 180, 40));
-        pvp.put(13, new ShopEntry(Material.TOTEM_OF_UNDYING, "&e&lᴛᴏᴛᴇᴍ ɴɪᴇꜱᴍɪᴇʀᴛᴇʟɴᴏꜱᴄɪ", 4500, 1000));
-        pvp.put(14, new ShopEntry(Material.EXPERIENCE_BOTTLE, "&a&lʙᴜᴛᴇʟᴋᴀ ᴇxᴘ", 90, 15));
-        pvp.put(15, new ShopEntry(Material.TNT, "&c&lᴛɴᴛ", 160, 30));
-        pvp.put(16, new ShopEntry(Material.ARROW, "&f&lꜱᴛʀᴢᴀʟᴀ", 10, 2));
-        categories.put("pvp", pvp);
-
-        sellItems.put(10, new ShopEntry(Material.COBBLESTONE, "&f&lʙʀᴜᴋ", 0, 1));
-        sellItems.put(11, new ShopEntry(Material.COAL, "&7&lᴡᴇɢɪᴇʟ", 0, 4));
-        sellItems.put(12, new ShopEntry(Material.IRON_INGOT, "&f&lꜱᴢᴛᴀʙᴋᴀ ᴢᴇʟᴀᴢᴀ", 0, 12));
-        sellItems.put(13, new ShopEntry(Material.GOLD_INGOT, "&e&lꜱᴢᴛᴀʙᴋᴀ ᴢʟᴏᴛᴀ", 0, 20));
-        sellItems.put(14, new ShopEntry(Material.EMERALD, "&a&lꜱᴢᴍᴀʀᴀɢᴅ", 0, 45));
-        sellItems.put(15, new ShopEntry(Material.DIAMOND, "&b&lᴅɪᴀᴍᴇɴᴛ", 0, 60));
-        sellItems.put(16, new ShopEntry(Material.NETHERITE_INGOT, "&5&lꜱᴢᴛᴀʙᴋᴀ ɴᴇᴛʜᴇʀʏᴛᴜ", 0, 750));
+        List<String> sellList = getConfig().getStringList("skup");
+        int sIdx = 0;
+        for (String line : sellList) {
+            if (sIdx >= slots.length) break;
+            String[] parts = line.split(":", 3);
+            if (parts.length < 3) continue;
+            Material mat = Material.matchMaterial(parts[0].trim());
+            if (mat == null) continue;
+            double price = Double.parseDouble(parts[1].trim());
+            sellItems.put(slots[sIdx++], new ShopEntry(mat, parts[2].trim(), price));
+        }
     }
     private ItemStack makeItem(Material mat, String name, String... loreLines) {
         ItemStack is = new ItemStack(mat);
@@ -128,8 +130,8 @@ public class HubCodeSklep extends JavaPlugin implements Listener, CommandExecuto
                 ShopEntry se = entry.getValue();
                 inv.setItem(entry.getKey(), makeItem(se.mat(), se.name(),
                         "&8&m------------------------",
-                        "&8» &7ᴋᴜᴘɴᴏ (1 ꜱᴢᴛ.): &a" + se.buyPrice() + "$",
-                        "&8» &7ᴋᴜᴘɴᴏ (64 ꜱᴢᴛ.): &a" + (se.buyPrice() * 64) + "$",
+                        "&8» &7ᴋᴜᴘɴᴏ (1 ꜱᴢᴛ.): &a" + se.price() + "$",
+                        "&8» &7ᴋᴜᴘɴᴏ (64 ꜱᴢᴛ.): &a" + (se.price() * 64) + "$",
                         "",
                         "&8» &aʟᴘᴍ &8- &7ᴋᴜᴘ 1 ꜱᴢᴛ.",
                         "&8» &bᴘᴘᴍ &8- &7ᴋᴜᴘ 64 ꜱᴢᴛ.",
@@ -149,7 +151,7 @@ public class HubCodeSklep extends JavaPlugin implements Listener, CommandExecuto
             ShopEntry se = entry.getValue();
             inv.setItem(entry.getKey(), makeItem(se.mat(), se.name(),
                     "&8&m------------------------",
-                    "&8» &7ᴄᴇɴᴀ ꜱᴋᴜᴘᴜ (1 ꜱᴢᴛ.): &e" + se.sellPrice() + "$",
+                    "&8» &7ᴄᴇɴᴀ ꜱᴋᴜᴘᴜ (1 ꜱᴢᴛ.): &e" + se.price() + "$",
                     "",
                     "&8» &aʟᴘᴍ &8- &7ꜱᴘʀᴢᴇᴅᴀᴊ 1 ꜱᴢᴛ.",
                     "&8» &bᴘᴘᴍ &8- &7ꜱᴘʀᴢᴇᴅᴀᴊ ᴡꜱᴢʏꜱᴛᴋɪᴇ ᴢ ᴇǫ",
@@ -162,10 +164,26 @@ public class HubCodeSklep extends JavaPlugin implements Listener, CommandExecuto
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+        List<String> listArgs = Arrays.asList(args);
+        if (!listArgs.isEmpty() && listArgs.get(0).equalsIgnoreCase("reload")) {
+            if (!sender.hasPermission("hubcode.sklep.admin")) {
+                sender.sendMessage(prefix() + color("&cɴɪᴇ ᴍᴀꜱᴢ ᴜᴘʀᴀᴡɴɪᴇɴ!"));
+                return true;
+            }
+            loadShopConfig();
+            sender.sendMessage(prefix() + color("&aᴘʀᴢᴇʟᴀᴅᴏᴡᴀɴᴏ ᴘʟɪᴋɪ ᴋᴏɴꜰɪɢᴜʀᴀᴄʏᴊɴᴇ &b&lʜᴜʙᴄᴏᴅᴇꜱᴋʟᴇᴘ&a!"));
+            return true;
+        }
         if (!(sender instanceof Player p)) return true;
         if (cmd.getName().equalsIgnoreCase("skup")) openSellGUI(p);
         else openMainShop(p);
         return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
+        if (args.length == 1 && sender.hasPermission("hubcode.sklep.admin")) return List.of("reload");
+        return List.of();
     }
 
     @EventHandler
@@ -192,7 +210,7 @@ public class HubCodeSklep extends JavaPlugin implements Listener, CommandExecuto
 
             ShopEntry se = map.get(e.getSlot());
             int amount = (e.getClick() == ClickType.RIGHT || e.getClick() == ClickType.SHIFT_RIGHT) ? 64 : 1;
-            double cost = se.buyPrice() * amount;
+            double cost = se.price() * amount;
 
             if (econ.getBalance(p) < cost) {
                 p.sendMessage(prefix() + color("&cɴɪᴇ ᴍᴀꜱᴢ ᴡʏꜱᴛᴀʀᴄᴢᴀᴊᴀᴄᴏ ᴋᴀꜱʏ (&e" + cost + "$&c)!"));
@@ -216,7 +234,7 @@ public class HubCodeSklep extends JavaPlugin implements Listener, CommandExecuto
                     for (int i = 0; i < p.getInventory().getSize(); i++) {
                         ItemStack item = p.getInventory().getItem(i);
                         if (item != null && item.getType() == se.mat() && !item.hasItemMeta()) {
-                            total += item.getAmount() * se.sellPrice();
+                            total += item.getAmount() * se.price();
                             p.getInventory().setItem(i, null);
                         }
                     }
@@ -248,7 +266,7 @@ public class HubCodeSklep extends JavaPlugin implements Listener, CommandExecuto
                 }
             }
             if (sold <= 0) { p.sendMessage(prefix() + color("&cɴɪᴇ ᴍᴀꜱᴢ ᴛᴇɢᴏ ᴘʀᴢᴇᴅᴍɪᴏᴛᴜ ᴡ ᴇᴋᴡɪᴘᴜɴᴋᴜ!")); return; }
-            double earned = sold * se.sellPrice();
+            double earned = sold * se.price();
             econ.depositPlayer(p, earned);
             p.playSound(p.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.3f);
             p.sendMessage(prefix() + color("&aꜱᴘʀᴢᴇᴅᴀʟᴇꜱ &f" + sold + "x " + se.name() + " &aᴢᴀ &e&l+" + earned + "$&a!"));
